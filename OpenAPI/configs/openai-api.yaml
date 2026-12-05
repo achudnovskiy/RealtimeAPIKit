@@ -1,0 +1,25 @@
+generate:
+    - types
+    - client
+filter:
+    paths:
+        - /realtime/calls
+        - /realtime/calls/{call_id}/accept
+        - /realtime/calls/{call_id}/hangup
+        - /realtime/calls/{call_id}/refer
+        - /realtime/calls/{call_id}/reject
+        - /realtime/client_secrets
+        - /realtime/sessions
+        - /realtime/transcription_sessions
+        - /realtime/translations/client_secrets
+    schemas:
+        - RealtimeClientEvent
+        - RealtimeClientEventTranscriptionSessionUpdate
+        - RealtimeServerEvent
+        - RealtimeServerEventTranscriptionSessionUpdated
+        - RealtimeTranslationClientEvent
+        - RealtimeTranslationServerEvent
+
+additionalImports:
+    - OpenAPIURLSession
+accessModifier: public

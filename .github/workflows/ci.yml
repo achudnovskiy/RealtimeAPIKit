@@ -1,0 +1,23 @@
+name: Swift package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test the package
+        run: swift test --only-use-versions-from-resolved-file
+      - name: Build a package consumer
+        run: scripts/check_consumer.sh
+      - name: Verify committed generation
+        run: scripts/generate_openapi.sh --check
