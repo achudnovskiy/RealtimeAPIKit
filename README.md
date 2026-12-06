@@ -1,6 +1,6 @@
 # RealtimeAPIKit
 
-RealtimeAPIKit provides a generated Swift HTTP client and Codable models for the OpenAI Realtime API. It includes client-secret and call operations, session models, and client and server event payloads. Use the event models with a WebSocket or WebRTC data channel supplied by your app. The package comes from the API layer that Mneme uses for Realtime signaling and event payloads.
+RealtimeAPIKit provides a generated Swift HTTP client and Codable models for the OpenAI Realtime API. It includes client-secret and call operations, session models, and client and server event payloads. Use the event models with a WebSocket or WebRTC data channel supplied by your app.
 
 Requires Swift 6.4, Xcode 27.2 or later, and iOS, macOS, watchOS, or visionOS 27 or later.
 
