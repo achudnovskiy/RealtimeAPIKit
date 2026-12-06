@@ -362,6 +362,38 @@ apply_realtime_control_fixups() {
   ' "$1" > "$2"
 }
 
+apply_response_input_fixup() {
+  # Generate discriminated choices for input items, message roles, and content.
+  # Each message role supplies its own required content schema.
+  perl -0pe '
+    s{^    RealtimeResponseInputFunctionCall:\n.*?(?=^    RealtimeServerEvent:)}{
+      my $input = $&;
+      $input =~ s/^( +)anyOf:$/${1}oneOf:/gm;
+      $input =~ s/^          not:\n            enum:\n              - root\n//gm;
+      $input =~ s/^      not:\n(?:^        [^\n]*\n)+//gm;
+      $input =~ s/^      type: object\n      properties:\n        type:\n          type: string\n          enum:\n            - message\n      required:\n        - type\n(?=      discriminator:)//gm;
+      $input =~ s/^        role:\n          type: string\n        content:\n          type: array\n          minItems: 1\n      required:\n        - type\n        - role\n        - content\n      additionalProperties: false/      required:\n        - type/gm;
+      $input =~ s/^(                (?:additionalProperties: false|\$ref: .*\/RealtimeResponseInputText")\n|                  - \$ref: .*\/RealtimeResponseInputImage"\n)(?=    RealtimeResponseInput(?:Message|Text))/$1          required:\n            - role\n            - content\n/gm;
+      $input;
+    }gmse;
+  ' "$1" > "$2"
+}
+
+apply_translation_fixups() {
+  # The generator skips anyOf with a null branch. Use the OpenAPI type array.
+  perl -0pe '
+    s{^    RealtimeTranslation(?:ServerEventSession\w+Delta|Session(?:CreateRequest|UpdateRequest)?):\n.*?(?=^    \w+:)}{
+      my $schema = $&;
+      $schema =~ s{^( +)(elapsed_ms|transcription|noise_reduction):\n\1  anyOf:\n\1    - type: (object|integer)\n(.*?)^\1    - type: "null"$}{
+        my ($indent, $field, $type, $details) = ($1, $2, $3, $4);
+        $details =~ s/^$indent    /$indent/gm;
+        "$indent$field:\n$indent  type: [$type, \"null\"]\n" . $details =~ s/\n\z//r;
+      }gmse;
+      $schema;
+    }gmse;
+  ' "$1" > "$2"
+}
+
 apply_spec_fixups() {
   local stage_one="$STAGING_DIR/stage1.yaml"
   local stage_two="$STAGING_DIR/stage2.yaml"
@@ -369,13 +401,17 @@ apply_spec_fixups() {
   local stage_four="$STAGING_DIR/stage4.yaml"
   local stage_five="$STAGING_DIR/stage5.yaml"
   local stage_six="$STAGING_DIR/stage6.yaml"
+  local stage_seven="$STAGING_DIR/stage7.yaml"
+  local stage_eight="$STAGING_DIR/stage8.yaml"
   apply_numeric_fixups "${RAW_SPEC_PATH}" "${stage_one}"
   apply_exclusive_minimum_fixup "${stage_one}" "${stage_two}"
   apply_realtime_client_secret_response_fixup "${stage_two}" "${stage_three}"
   split_transcription_session_schemas "${stage_three}" "${stage_four}"
   apply_noise_reduction_fixup "${stage_four}" "${stage_five}"
   apply_realtime_control_fixups "${stage_five}" "${stage_six}"
-  comment_webhook_sections "${stage_six}" "${FIXED_SPEC_PATH}"
+  apply_response_input_fixup "${stage_six}" "${stage_seven}"
+  apply_translation_fixups "${stage_seven}" "${stage_eight}"
+  comment_webhook_sections "${stage_eight}" "${FIXED_SPEC_PATH}"
   strip_trailing_whitespace "${FIXED_SPEC_PATH}"
 }
 

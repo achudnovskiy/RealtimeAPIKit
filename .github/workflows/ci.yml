@@ -19,5 +19,5 @@ jobs:
         run: swift test --only-use-versions-from-resolved-file
       - name: Build a package consumer
         run: scripts/check_consumer.sh
-      - name: Verify committed generation
+      - name: Verify generated sources and event coverage
         run: scripts/generate_openapi.sh --check
