@@ -3885,6 +3885,15 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/RealtimeResponseCreateParams/conversation`.
             public var conversation: Components.Schemas.RealtimeResponseCreateParams.conversationPayload?
+            /// Input items to include in the prompt for the model. Using this field
+            /// creates a new context for this Response instead of using the default
+            /// conversation. An empty array `[]` will clear the context for this Response.
+            /// Note that this can include references to items that previously appeared in the session
+            /// using their id.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseCreateParams/input`.
+            public var input: [Components.Schemas.RealtimeResponseInputItem]?
             /// Creates a new `RealtimeResponseCreateParams`.
             ///
             /// - Parameters:
@@ -3898,6 +3907,7 @@ extension Components {
             ///   - reasoning:
             ///   - max_output_tokens: Maximum number of output tokens for a single assistant response,
             ///   - conversation: Controls which conversation the response is added to. Currently supports
+            ///   - input: Input items to include in the prompt for the model. Using this field
             public init(
                 metadata: Components.Schemas.RealtimeResponseCreateParams.metadataPayload? = nil,
                 output_modalities: Components.Schemas.RealtimeResponseCreateParams.output_modalitiesPayload? = nil,
@@ -3908,7 +3918,8 @@ extension Components {
                 parallel_tool_calls: Swift.Bool? = nil,
                 reasoning: Components.Schemas.RealtimeReasoning? = nil,
                 max_output_tokens: Components.Schemas.RealtimeResponseCreateParams.max_output_tokensPayload? = nil,
-                conversation: Components.Schemas.RealtimeResponseCreateParams.conversationPayload? = nil
+                conversation: Components.Schemas.RealtimeResponseCreateParams.conversationPayload? = nil,
+                input: [Components.Schemas.RealtimeResponseInputItem]? = nil
             ) {
                 self.metadata = metadata
                 self.output_modalities = output_modalities
@@ -3920,6 +3931,7 @@ extension Components {
                 self.reasoning = reasoning
                 self.max_output_tokens = max_output_tokens
                 self.conversation = conversation
+                self.input = input
             }
             public enum CodingKeys: String, CodingKey {
                 case metadata
@@ -3932,6 +3944,7 @@ extension Components {
                 case reasoning
                 case max_output_tokens
                 case conversation
+                case input
             }
         }
         /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputAudio`.
@@ -3995,6 +4008,8 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCall`.
         public struct RealtimeResponseInputFunctionCall: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCall/id`.
+            public var id: Swift.String?
             /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCall/type`.
             @frozen public enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case function_call = "function_call"
@@ -4009,6 +4024,8 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCall/status`.
             public var status: Components.Schemas.RealtimeResponseInputFunctionCall.statusPayload?
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCall/call_id`.
+            public var call_id: Swift.String
             /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCall/name`.
             public var name: Swift.String
             /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCall/arguments`.
@@ -4016,29 +4033,41 @@ extension Components {
             /// Creates a new `RealtimeResponseInputFunctionCall`.
             ///
             /// - Parameters:
+            ///   - id:
             ///   - _type:
             ///   - status:
+            ///   - call_id:
             ///   - name:
             ///   - arguments:
             public init(
+                id: Swift.String? = nil,
                 _type: Components.Schemas.RealtimeResponseInputFunctionCall._typePayload,
                 status: Components.Schemas.RealtimeResponseInputFunctionCall.statusPayload? = nil,
+                call_id: Swift.String,
                 name: Swift.String,
                 arguments: Swift.String
             ) {
+                self.id = id
                 self._type = _type
                 self.status = status
+                self.call_id = call_id
                 self.name = name
                 self.arguments = arguments
             }
             public enum CodingKeys: String, CodingKey {
+                case id
                 case _type = "type"
                 case status
+                case call_id
                 case name
                 case arguments
             }
             public init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .id
+                )
                 self._type = try container.decode(
                     Components.Schemas.RealtimeResponseInputFunctionCall._typePayload.self,
                     forKey: ._type
@@ -4046,6 +4075,10 @@ extension Components {
                 self.status = try container.decodeIfPresent(
                     Components.Schemas.RealtimeResponseInputFunctionCall.statusPayload.self,
                     forKey: .status
+                )
+                self.call_id = try container.decode(
+                    Swift.String.self,
+                    forKey: .call_id
                 )
                 self.name = try container.decode(
                     Swift.String.self,
@@ -4056,8 +4089,10 @@ extension Components {
                     forKey: .arguments
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
                     "type",
                     "status",
+                    "call_id",
                     "name",
                     "arguments"
                 ])
@@ -4067,6 +4102,8 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCallOutput`.
         public struct RealtimeResponseInputFunctionCallOutput: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCallOutput/id`.
+            public var id: Swift.String?
             /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCallOutput/type`.
             @frozen public enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case function_call_output = "function_call_output"
@@ -4081,30 +4118,44 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCallOutput/status`.
             public var status: Components.Schemas.RealtimeResponseInputFunctionCallOutput.statusPayload?
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCallOutput/call_id`.
+            public var call_id: Swift.String
             /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputFunctionCallOutput/output`.
             public var output: Swift.String
             /// Creates a new `RealtimeResponseInputFunctionCallOutput`.
             ///
             /// - Parameters:
+            ///   - id:
             ///   - _type:
             ///   - status:
+            ///   - call_id:
             ///   - output:
             public init(
+                id: Swift.String? = nil,
                 _type: Components.Schemas.RealtimeResponseInputFunctionCallOutput._typePayload,
                 status: Components.Schemas.RealtimeResponseInputFunctionCallOutput.statusPayload? = nil,
+                call_id: Swift.String,
                 output: Swift.String
             ) {
+                self.id = id
                 self._type = _type
                 self.status = status
+                self.call_id = call_id
                 self.output = output
             }
             public enum CodingKeys: String, CodingKey {
+                case id
                 case _type = "type"
                 case status
+                case call_id
                 case output
             }
             public init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .id
+                )
                 self._type = try container.decode(
                     Components.Schemas.RealtimeResponseInputFunctionCallOutput._typePayload.self,
                     forKey: ._type
@@ -4113,13 +4164,19 @@ extension Components {
                     Components.Schemas.RealtimeResponseInputFunctionCallOutput.statusPayload.self,
                     forKey: .status
                 )
+                self.call_id = try container.decode(
+                    Swift.String.self,
+                    forKey: .call_id
+                )
                 self.output = try container.decode(
                     Swift.String.self,
                     forKey: .output
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
                     "type",
                     "status",
+                    "call_id",
                     "output"
                 ])
             }
@@ -4186,6 +4243,458 @@ extension Components {
                 ])
             }
         }
+        /// An existing item reference or a new message or function call item for a Realtime response.
+        ///
+        /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputItem`.
+        @frozen public enum RealtimeResponseInputItem: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputItem/RealtimeResponseInputFunctionCall`.
+            case function_call(Components.Schemas.RealtimeResponseInputFunctionCall)
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputItem/RealtimeResponseInputFunctionCallOutput`.
+            case function_call_output(Components.Schemas.RealtimeResponseInputFunctionCallOutput)
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputItem/RealtimeResponseItemReference`.
+            case item_reference(Components.Schemas.RealtimeResponseItemReference)
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputItem/RealtimeResponseInputMessage`.
+            case message(Components.Schemas.RealtimeResponseInputMessage)
+            public enum CodingKeys: String, CodingKey {
+                case _type = "type"
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                let discriminator = try container.decode(
+                    Swift.String.self,
+                    forKey: ._type
+                )
+                switch discriminator {
+                case "function_call":
+                    self = .function_call(try .init(from: decoder))
+                case "function_call_output":
+                    self = .function_call_output(try .init(from: decoder))
+                case "item_reference":
+                    self = .item_reference(try .init(from: decoder))
+                case "message":
+                    self = .message(try .init(from: decoder))
+                default:
+                    throw Swift.DecodingError.unknownOneOfDiscriminator(
+                        discriminatorKey: CodingKeys._type,
+                        discriminatorValue: discriminator,
+                        codingPath: decoder.codingPath
+                    )
+                }
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                switch self {
+                case let .function_call(value):
+                    try value.encode(to: encoder)
+                case let .function_call_output(value):
+                    try value.encode(to: encoder)
+                case let .item_reference(value):
+                    try value.encode(to: encoder)
+                case let .message(value):
+                    try value.encode(to: encoder)
+                }
+            }
+        }
+        /// A message supplied as input to a Realtime response. The role determines the allowed content.
+        ///
+        /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessage`.
+        @frozen public enum RealtimeResponseInputMessage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessage/RealtimeResponseInputMessageAssistant`.
+            case assistant(Components.Schemas.RealtimeResponseInputMessageAssistant)
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessage/RealtimeResponseInputMessageDeveloper`.
+            case developer(Components.Schemas.RealtimeResponseInputMessageDeveloper)
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessage/RealtimeResponseInputMessageSystem`.
+            case system(Components.Schemas.RealtimeResponseInputMessageSystem)
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessage/RealtimeResponseInputMessageUser`.
+            case user(Components.Schemas.RealtimeResponseInputMessageUser)
+            public enum CodingKeys: String, CodingKey {
+                case role
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                let discriminator = try container.decode(
+                    Swift.String.self,
+                    forKey: .role
+                )
+                switch discriminator {
+                case "assistant":
+                    self = .assistant(try .init(from: decoder))
+                case "developer":
+                    self = .developer(try .init(from: decoder))
+                case "system":
+                    self = .system(try .init(from: decoder))
+                case "user":
+                    self = .user(try .init(from: decoder))
+                default:
+                    throw Swift.DecodingError.unknownOneOfDiscriminator(
+                        discriminatorKey: CodingKeys.role,
+                        discriminatorValue: discriminator,
+                        codingPath: decoder.codingPath
+                    )
+                }
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                switch self {
+                case let .assistant(value):
+                    try value.encode(to: encoder)
+                case let .developer(value):
+                    try value.encode(to: encoder)
+                case let .system(value):
+                    try value.encode(to: encoder)
+                case let .user(value):
+                    try value.encode(to: encoder)
+                }
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant`.
+        public struct RealtimeResponseInputMessageAssistant: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value1`.
+            public var value1: Components.Schemas.RealtimeResponseInputMessageFields
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2`.
+            public struct Value2Payload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2/role`.
+                @frozen public enum rolePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case assistant = "assistant"
+                }
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2/role`.
+                public var role: Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload.rolePayload
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2/contentPayload`.
+                public struct contentPayloadPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2/contentPayload/type`.
+                    @frozen public enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                        case output_text = "output_text"
+                    }
+                    /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2/contentPayload/type`.
+                    public var _type: Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload.contentPayloadPayload._typePayload
+                    /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2/contentPayload/text`.
+                    public var text: Swift.String
+                    /// Creates a new `contentPayloadPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - _type:
+                    ///   - text:
+                    public init(
+                        _type: Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload.contentPayloadPayload._typePayload,
+                        text: Swift.String
+                    ) {
+                        self._type = _type
+                        self.text = text
+                    }
+                    public enum CodingKeys: String, CodingKey {
+                        case _type = "type"
+                        case text
+                    }
+                    public init(from decoder: any Swift.Decoder) throws {
+                        let container = try decoder.container(keyedBy: CodingKeys.self)
+                        self._type = try container.decode(
+                            Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload.contentPayloadPayload._typePayload.self,
+                            forKey: ._type
+                        )
+                        self.text = try container.decode(
+                            Swift.String.self,
+                            forKey: .text
+                        )
+                        try decoder.ensureNoAdditionalProperties(knownKeys: [
+                            "type",
+                            "text"
+                        ])
+                    }
+                }
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2/content`.
+                public typealias contentPayload = [Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload.contentPayloadPayload]
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2/content`.
+                public var content: Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload.contentPayload
+                /// Creates a new `Value2Payload`.
+                ///
+                /// - Parameters:
+                ///   - role:
+                ///   - content:
+                public init(
+                    role: Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload.rolePayload,
+                    content: Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload.contentPayload
+                ) {
+                    self.role = role
+                    self.content = content
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case role
+                    case content
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageAssistant/value2`.
+            public var value2: Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload
+            /// Creates a new `RealtimeResponseInputMessageAssistant`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.RealtimeResponseInputMessageFields,
+                value2: Components.Schemas.RealtimeResponseInputMessageAssistant.Value2Payload
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                self.value1 = try .init(from: decoder)
+                self.value2 = try .init(from: decoder)
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try self.value1.encode(to: encoder)
+                try self.value2.encode(to: encoder)
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageDeveloper`.
+        public struct RealtimeResponseInputMessageDeveloper: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageDeveloper/value1`.
+            public var value1: Components.Schemas.RealtimeResponseInputMessageFields
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageDeveloper/value2`.
+            public struct Value2Payload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageDeveloper/value2/role`.
+                @frozen public enum rolePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case developer = "developer"
+                }
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageDeveloper/value2/role`.
+                public var role: Components.Schemas.RealtimeResponseInputMessageDeveloper.Value2Payload.rolePayload
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageDeveloper/value2/content`.
+                public var content: [Components.Schemas.RealtimeResponseInputText]
+                /// Creates a new `Value2Payload`.
+                ///
+                /// - Parameters:
+                ///   - role:
+                ///   - content:
+                public init(
+                    role: Components.Schemas.RealtimeResponseInputMessageDeveloper.Value2Payload.rolePayload,
+                    content: [Components.Schemas.RealtimeResponseInputText]
+                ) {
+                    self.role = role
+                    self.content = content
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case role
+                    case content
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageDeveloper/value2`.
+            public var value2: Components.Schemas.RealtimeResponseInputMessageDeveloper.Value2Payload
+            /// Creates a new `RealtimeResponseInputMessageDeveloper`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.RealtimeResponseInputMessageFields,
+                value2: Components.Schemas.RealtimeResponseInputMessageDeveloper.Value2Payload
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                self.value1 = try .init(from: decoder)
+                self.value2 = try .init(from: decoder)
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try self.value1.encode(to: encoder)
+                try self.value2.encode(to: encoder)
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageFields`.
+        public struct RealtimeResponseInputMessageFields: Codable, Hashable, Sendable {
+            /// An optional client ID. The value `root` is reserved.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageFields/id`.
+            public var id: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageFields/type`.
+            @frozen public enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case message = "message"
+            }
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageFields/type`.
+            public var _type: Components.Schemas.RealtimeResponseInputMessageFields._typePayload
+            /// Optional input status. Omission or null defaults to completed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageFields/status`.
+            @frozen public enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case completed = "completed"
+                case incomplete = "incomplete"
+                case _empty = ""
+            }
+            /// Optional input status. Omission or null defaults to completed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageFields/status`.
+            public var status: Components.Schemas.RealtimeResponseInputMessageFields.statusPayload?
+            /// Creates a new `RealtimeResponseInputMessageFields`.
+            ///
+            /// - Parameters:
+            ///   - id: An optional client ID. The value `root` is reserved.
+            ///   - _type:
+            ///   - status: Optional input status. Omission or null defaults to completed.
+            public init(
+                id: Swift.String? = nil,
+                _type: Components.Schemas.RealtimeResponseInputMessageFields._typePayload,
+                status: Components.Schemas.RealtimeResponseInputMessageFields.statusPayload? = nil
+            ) {
+                self.id = id
+                self._type = _type
+                self.status = status
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case _type = "type"
+                case status
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageSystem`.
+        public struct RealtimeResponseInputMessageSystem: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageSystem/value1`.
+            public var value1: Components.Schemas.RealtimeResponseInputMessageFields
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageSystem/value2`.
+            public struct Value2Payload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageSystem/value2/role`.
+                @frozen public enum rolePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case system = "system"
+                }
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageSystem/value2/role`.
+                public var role: Components.Schemas.RealtimeResponseInputMessageSystem.Value2Payload.rolePayload
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageSystem/value2/content`.
+                public var content: [Components.Schemas.RealtimeResponseInputText]
+                /// Creates a new `Value2Payload`.
+                ///
+                /// - Parameters:
+                ///   - role:
+                ///   - content:
+                public init(
+                    role: Components.Schemas.RealtimeResponseInputMessageSystem.Value2Payload.rolePayload,
+                    content: [Components.Schemas.RealtimeResponseInputText]
+                ) {
+                    self.role = role
+                    self.content = content
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case role
+                    case content
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageSystem/value2`.
+            public var value2: Components.Schemas.RealtimeResponseInputMessageSystem.Value2Payload
+            /// Creates a new `RealtimeResponseInputMessageSystem`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.RealtimeResponseInputMessageFields,
+                value2: Components.Schemas.RealtimeResponseInputMessageSystem.Value2Payload
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                self.value1 = try .init(from: decoder)
+                self.value2 = try .init(from: decoder)
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try self.value1.encode(to: encoder)
+                try self.value2.encode(to: encoder)
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser`.
+        public struct RealtimeResponseInputMessageUser: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value1`.
+            public var value1: Components.Schemas.RealtimeResponseInputMessageFields
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2`.
+            public struct Value2Payload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2/role`.
+                @frozen public enum rolePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case user = "user"
+                }
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2/role`.
+                public var role: Components.Schemas.RealtimeResponseInputMessageUser.Value2Payload.rolePayload
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2/contentPayload`.
+                @frozen public enum contentPayloadPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2/contentPayload/RealtimeResponseInputAudio`.
+                    case input_audio(Components.Schemas.RealtimeResponseInputAudio)
+                    /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2/contentPayload/RealtimeResponseInputImage`.
+                    case input_image(Components.Schemas.RealtimeResponseInputImage)
+                    /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2/contentPayload/RealtimeResponseInputText`.
+                    case input_text(Components.Schemas.RealtimeResponseInputText)
+                    public enum CodingKeys: String, CodingKey {
+                        case _type = "type"
+                    }
+                    public init(from decoder: any Swift.Decoder) throws {
+                        let container = try decoder.container(keyedBy: CodingKeys.self)
+                        let discriminator = try container.decode(
+                            Swift.String.self,
+                            forKey: ._type
+                        )
+                        switch discriminator {
+                        case "input_audio":
+                            self = .input_audio(try .init(from: decoder))
+                        case "input_image":
+                            self = .input_image(try .init(from: decoder))
+                        case "input_text":
+                            self = .input_text(try .init(from: decoder))
+                        default:
+                            throw Swift.DecodingError.unknownOneOfDiscriminator(
+                                discriminatorKey: CodingKeys._type,
+                                discriminatorValue: discriminator,
+                                codingPath: decoder.codingPath
+                            )
+                        }
+                    }
+                    public func encode(to encoder: any Swift.Encoder) throws {
+                        switch self {
+                        case let .input_audio(value):
+                            try value.encode(to: encoder)
+                        case let .input_image(value):
+                            try value.encode(to: encoder)
+                        case let .input_text(value):
+                            try value.encode(to: encoder)
+                        }
+                    }
+                }
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2/content`.
+                public typealias contentPayload = [Components.Schemas.RealtimeResponseInputMessageUser.Value2Payload.contentPayloadPayload]
+                /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2/content`.
+                public var content: Components.Schemas.RealtimeResponseInputMessageUser.Value2Payload.contentPayload
+                /// Creates a new `Value2Payload`.
+                ///
+                /// - Parameters:
+                ///   - role:
+                ///   - content:
+                public init(
+                    role: Components.Schemas.RealtimeResponseInputMessageUser.Value2Payload.rolePayload,
+                    content: Components.Schemas.RealtimeResponseInputMessageUser.Value2Payload.contentPayload
+                ) {
+                    self.role = role
+                    self.content = content
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case role
+                    case content
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputMessageUser/value2`.
+            public var value2: Components.Schemas.RealtimeResponseInputMessageUser.Value2Payload
+            /// Creates a new `RealtimeResponseInputMessageUser`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.RealtimeResponseInputMessageFields,
+                value2: Components.Schemas.RealtimeResponseInputMessageUser.Value2Payload
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                self.value1 = try .init(from: decoder)
+                self.value2 = try .init(from: decoder)
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try self.value1.encode(to: encoder)
+                try self.value2.encode(to: encoder)
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputText`.
         public struct RealtimeResponseInputText: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/RealtimeResponseInputText/type`.
@@ -4225,6 +4734,59 @@ extension Components {
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "type",
                     "text"
+                ])
+            }
+        }
+        /// Reference an existing item in this Realtime session as response.create input.
+        /// Item references are only accepted in the response input array, not as new
+        /// conversation items.
+        ///
+        ///
+        /// - Remark: Generated from `#/components/schemas/RealtimeResponseItemReference`.
+        public struct RealtimeResponseItemReference: Codable, Hashable, Sendable {
+            /// The type of this item. Always `item_reference`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseItemReference/type`.
+            @frozen public enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case item_reference = "item_reference"
+            }
+            /// The type of this item. Always `item_reference`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseItemReference/type`.
+            public var _type: Components.Schemas.RealtimeResponseItemReference._typePayload
+            /// The ID of an existing item in the same Realtime session.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeResponseItemReference/id`.
+            public var id: Swift.String
+            /// Creates a new `RealtimeResponseItemReference`.
+            ///
+            /// - Parameters:
+            ///   - _type: The type of this item. Always `item_reference`.
+            ///   - id: The ID of an existing item in the same Realtime session.
+            public init(
+                _type: Components.Schemas.RealtimeResponseItemReference._typePayload,
+                id: Swift.String
+            ) {
+                self._type = _type
+                self.id = id
+            }
+            public enum CodingKeys: String, CodingKey {
+                case _type = "type"
+                case id
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self._type = try container.decode(
+                    Components.Schemas.RealtimeResponseItemReference._typePayload.self,
+                    forKey: ._type
+                )
+                self.id = try container.decode(
+                    Swift.String.self,
+                    forKey: .id
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "type",
+                    "id"
                 ])
             }
         }
@@ -8597,7 +9159,7 @@ extension Components {
                     ///
                     ///
                     /// - Remark: Generated from `#/components/schemas/RealtimeSessionCreateRequestGA/audio/input/noise_reduction`.
-                    public var noise_reduction: Components.Schemas.RealtimeSessionCreateRequestGA.audioPayload.inputPayload.noise_reductionPayload?
+                    public var noise_reduction: RealtimeNullable<Components.Schemas.RealtimeSessionCreateRequestGA.audioPayload.inputPayload.noise_reductionPayload>?
                     /// - Remark: Generated from `#/components/schemas/RealtimeSessionCreateRequestGA/audio/input/turn_detection`.
                     public var turn_detection: Components.Schemas.RealtimeTurnDetection?
                     /// Creates a new `inputPayload`.
@@ -8610,7 +9172,7 @@ extension Components {
                     public init(
                         format: Components.Schemas.RealtimeAudioFormats? = nil,
                         transcription: Components.Schemas.AudioTranscription? = nil,
-                        noise_reduction: Components.Schemas.RealtimeSessionCreateRequestGA.audioPayload.inputPayload.noise_reductionPayload? = nil,
+                        noise_reduction: RealtimeNullable<Components.Schemas.RealtimeSessionCreateRequestGA.audioPayload.inputPayload.noise_reductionPayload>? = nil,
                         turn_detection: Components.Schemas.RealtimeTurnDetection? = nil
                     ) {
                         self.format = format
@@ -10078,7 +10640,7 @@ extension Components {
             ///
             ///
             /// - Remark: Generated from `#/components/schemas/RealtimeTranscriptionSessionCreateRequest/input_audio_noise_reduction`.
-            public var input_audio_noise_reduction: Components.Schemas.RealtimeTranscriptionSessionCreateRequest.input_audio_noise_reductionPayload?
+            public var input_audio_noise_reduction: RealtimeNullable<Components.Schemas.RealtimeTranscriptionSessionCreateRequest.input_audio_noise_reductionPayload>?
             /// The format of input audio. Options are `pcm16`, `g711_ulaw`, or `g711_alaw`.
             /// For `pcm16`, input audio must be 16-bit PCM at a 24kHz sample rate,
             /// single channel (mono), and little-endian byte order.
@@ -10128,7 +10690,7 @@ extension Components {
             ///   - include: The set of items to include in the transcription. Current available items are:
             public init(
                 turn_detection: Components.Schemas.RealtimeTranscriptionSessionCreateRequest.turn_detectionPayload? = nil,
-                input_audio_noise_reduction: Components.Schemas.RealtimeTranscriptionSessionCreateRequest.input_audio_noise_reductionPayload? = nil,
+                input_audio_noise_reduction: RealtimeNullable<Components.Schemas.RealtimeTranscriptionSessionCreateRequest.input_audio_noise_reductionPayload>? = nil,
                 input_audio_format: Components.Schemas.RealtimeTranscriptionSessionCreateRequest.input_audio_formatPayload? = nil,
                 input_audio_transcription: Components.Schemas.AudioTranscription? = nil,
                 include: Components.Schemas.RealtimeTranscriptionSessionCreateRequest.includePayload? = nil
@@ -10211,7 +10773,7 @@ extension Components {
                     ///
                     ///
                     /// - Remark: Generated from `#/components/schemas/RealtimeTranscriptionSessionCreateRequestGA/audio/input/noise_reduction`.
-                    public var noise_reduction: Components.Schemas.RealtimeTranscriptionSessionCreateRequestGA.audioPayload.inputPayload.noise_reductionPayload?
+                    public var noise_reduction: RealtimeNullable<Components.Schemas.RealtimeTranscriptionSessionCreateRequestGA.audioPayload.inputPayload.noise_reductionPayload>?
                     /// - Remark: Generated from `#/components/schemas/RealtimeTranscriptionSessionCreateRequestGA/audio/input/turn_detection`.
                     public var turn_detection: Components.Schemas.RealtimeTurnDetection?
                     /// Creates a new `inputPayload`.
@@ -10224,7 +10786,7 @@ extension Components {
                     public init(
                         format: Components.Schemas.RealtimeAudioFormats? = nil,
                         transcription: Components.Schemas.AudioTranscription? = nil,
-                        noise_reduction: Components.Schemas.RealtimeTranscriptionSessionCreateRequestGA.audioPayload.inputPayload.noise_reductionPayload? = nil,
+                        noise_reduction: RealtimeNullable<Components.Schemas.RealtimeTranscriptionSessionCreateRequestGA.audioPayload.inputPayload.noise_reductionPayload>? = nil,
                         turn_detection: Components.Schemas.RealtimeTurnDetection? = nil
                     ) {
                         self.format = format
@@ -11323,25 +11885,37 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/RealtimeTranslationServerEventSessionInputTranscriptDelta/delta`.
             public var delta: Swift.String
+            /// Timing metadata for stream alignment, derived from the translation frame
+            /// when available. It advances in 200 ms increments, but multiple transcript
+            /// deltas may share the same `elapsed_ms`. Treat it as alignment metadata,
+            /// not a unique transcript-delta identifier.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeTranslationServerEventSessionInputTranscriptDelta/elapsed_ms`.
+            public var elapsed_ms: Swift.Int?
             /// Creates a new `RealtimeTranslationServerEventSessionInputTranscriptDelta`.
             ///
             /// - Parameters:
             ///   - event_id: The unique ID of the server event.
             ///   - _type: The event type, must be `session.input_transcript.delta`.
             ///   - delta: Append-only source-language transcript text.
+            ///   - elapsed_ms: Timing metadata for stream alignment, derived from the translation frame
             public init(
                 event_id: Swift.String,
                 _type: Components.Schemas.RealtimeTranslationServerEventSessionInputTranscriptDelta._typePayload,
-                delta: Swift.String
+                delta: Swift.String,
+                elapsed_ms: Swift.Int? = nil
             ) {
                 self.event_id = event_id
                 self._type = _type
                 self.delta = delta
+                self.elapsed_ms = elapsed_ms
             }
             public enum CodingKeys: String, CodingKey {
                 case event_id
                 case _type = "type"
                 case delta
+                case elapsed_ms
             }
         }
         /// Returned when translated output audio is available. The `delta` contains a
@@ -11387,6 +11961,13 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/RealtimeTranslationServerEventSessionOutputAudioDelta/format`.
             public var format: Components.Schemas.RealtimeTranslationServerEventSessionOutputAudioDelta.formatPayload?
+            /// Timing metadata for stream alignment, derived from the translation frame
+            /// when available. Treat `elapsed_ms` as alignment metadata, not a unique
+            /// event identifier.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeTranslationServerEventSessionOutputAudioDelta/elapsed_ms`.
+            public var elapsed_ms: Swift.Int?
             /// Creates a new `RealtimeTranslationServerEventSessionOutputAudioDelta`.
             ///
             /// - Parameters:
@@ -11396,13 +11977,15 @@ extension Components {
             ///   - sample_rate: Sample rate of the audio delta.
             ///   - channels: Number of audio channels.
             ///   - format: Audio encoding for `delta`.
+            ///   - elapsed_ms: Timing metadata for stream alignment, derived from the translation frame
             public init(
                 event_id: Swift.String,
                 _type: Components.Schemas.RealtimeTranslationServerEventSessionOutputAudioDelta._typePayload,
                 delta: Swift.String,
                 sample_rate: Swift.Int? = nil,
                 channels: Swift.Int? = nil,
-                format: Components.Schemas.RealtimeTranslationServerEventSessionOutputAudioDelta.formatPayload? = nil
+                format: Components.Schemas.RealtimeTranslationServerEventSessionOutputAudioDelta.formatPayload? = nil,
+                elapsed_ms: Swift.Int? = nil
             ) {
                 self.event_id = event_id
                 self._type = _type
@@ -11410,6 +11993,7 @@ extension Components {
                 self.sample_rate = sample_rate
                 self.channels = channels
                 self.format = format
+                self.elapsed_ms = elapsed_ms
             }
             public enum CodingKeys: String, CodingKey {
                 case event_id
@@ -11418,6 +12002,7 @@ extension Components {
                 case sample_rate
                 case channels
                 case format
+                case elapsed_ms
             }
         }
         /// Returned when translated transcript text is available.
@@ -11446,25 +12031,37 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/RealtimeTranslationServerEventSessionOutputTranscriptDelta/delta`.
             public var delta: Swift.String
+            /// Timing metadata for stream alignment, derived from the translation frame
+            /// when available. It advances in 200 ms increments, but multiple transcript
+            /// deltas may share the same `elapsed_ms`. Treat it as alignment metadata,
+            /// not a unique transcript-delta identifier.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/RealtimeTranslationServerEventSessionOutputTranscriptDelta/elapsed_ms`.
+            public var elapsed_ms: Swift.Int?
             /// Creates a new `RealtimeTranslationServerEventSessionOutputTranscriptDelta`.
             ///
             /// - Parameters:
             ///   - event_id: The unique ID of the server event.
             ///   - _type: The event type, must be `session.output_transcript.delta`.
             ///   - delta: Append-only transcript text for the translated output audio.
+            ///   - elapsed_ms: Timing metadata for stream alignment, derived from the translation frame
             public init(
                 event_id: Swift.String,
                 _type: Components.Schemas.RealtimeTranslationServerEventSessionOutputTranscriptDelta._typePayload,
-                delta: Swift.String
+                delta: Swift.String,
+                elapsed_ms: Swift.Int? = nil
             ) {
                 self.event_id = event_id
                 self._type = _type
                 self.delta = delta
+                self.elapsed_ms = elapsed_ms
             }
             public enum CodingKeys: String, CodingKey {
                 case event_id
                 case _type = "type"
                 case delta
+                case elapsed_ms
             }
         }
         /// Returned when a translation session is updated with a `session.update` event,
@@ -11552,8 +12149,82 @@ extension Components {
             public struct audioPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSession/audio/input`.
                 public struct inputPayload: Codable, Hashable, Sendable {
+                    /// Optional source-language transcription. When configured, the server emits
+                    /// `session.input_transcript.delta` events. Translation itself still runs from
+                    /// the input audio stream.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSession/audio/input/transcription`.
+                    public struct transcriptionPayload: Codable, Hashable, Sendable {
+                        /// The transcription model used for source transcript deltas.
+                        ///
+                        /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSession/audio/input/transcription/model`.
+                        public var model: Swift.String
+                        /// Creates a new `transcriptionPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - model: The transcription model used for source transcript deltas.
+                        public init(model: Swift.String) {
+                            self.model = model
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case model
+                        }
+                    }
+                    /// Optional source-language transcription. When configured, the server emits
+                    /// `session.input_transcript.delta` events. Translation itself still runs from
+                    /// the input audio stream.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSession/audio/input/transcription`.
+                    public var transcription: Components.Schemas.RealtimeTranslationSession.audioPayload.inputPayload.transcriptionPayload?
+                    /// Optional input noise reduction.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSession/audio/input/noise_reduction`.
+                    public struct noise_reductionPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSession/audio/input/noise_reduction/type`.
+                        public var _type: Components.Schemas.NoiseReductionType
+                        /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSession/audio/input/noise_reduction/strength`.
+                        public var strength: Components.Schemas.RealtimeNoiseReductionStrength?
+                        /// Creates a new `noise_reductionPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _type:
+                        ///   - strength:
+                        public init(
+                            _type: Components.Schemas.NoiseReductionType,
+                            strength: Components.Schemas.RealtimeNoiseReductionStrength? = nil
+                        ) {
+                            self._type = _type
+                            self.strength = strength
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case _type = "type"
+                            case strength
+                        }
+                    }
+                    /// Optional input noise reduction.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSession/audio/input/noise_reduction`.
+                    public var noise_reduction: Components.Schemas.RealtimeTranslationSession.audioPayload.inputPayload.noise_reductionPayload?
                     /// Creates a new `inputPayload`.
-                    public init() {}
+                    ///
+                    /// - Parameters:
+                    ///   - transcription: Optional source-language transcription. When configured, the server emits
+                    ///   - noise_reduction: Optional input noise reduction.
+                    public init(
+                        transcription: Components.Schemas.RealtimeTranslationSession.audioPayload.inputPayload.transcriptionPayload? = nil,
+                        noise_reduction: Components.Schemas.RealtimeTranslationSession.audioPayload.inputPayload.noise_reductionPayload? = nil
+                    ) {
+                        self.transcription = transcription
+                        self.noise_reduction = noise_reduction
+                    }
+                    public enum CodingKeys: String, CodingKey {
+                        case transcription
+                        case noise_reduction
+                    }
                 }
                 /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSession/audio/input`.
                 public var input: Components.Schemas.RealtimeTranslationSession.audioPayload.inputPayload?
@@ -11646,8 +12317,82 @@ extension Components {
             public struct audioPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionCreateRequest/audio/input`.
                 public struct inputPayload: Codable, Hashable, Sendable {
+                    /// Optional source-language transcription. When configured, the server emits
+                    /// `session.input_transcript.delta` events. Translation itself still runs from
+                    /// the input audio stream.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionCreateRequest/audio/input/transcription`.
+                    public struct transcriptionPayload: Codable, Hashable, Sendable {
+                        /// The transcription model to use for source transcript deltas.
+                        ///
+                        /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionCreateRequest/audio/input/transcription/model`.
+                        public var model: Swift.String
+                        /// Creates a new `transcriptionPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - model: The transcription model to use for source transcript deltas.
+                        public init(model: Swift.String) {
+                            self.model = model
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case model
+                        }
+                    }
+                    /// Optional source-language transcription. When configured, the server emits
+                    /// `session.input_transcript.delta` events. Translation itself still runs from
+                    /// the input audio stream.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionCreateRequest/audio/input/transcription`.
+                    public var transcription: Components.Schemas.RealtimeTranslationSessionCreateRequest.audioPayload.inputPayload.transcriptionPayload?
+                    /// Optional input noise reduction. Set to `null` to disable it.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionCreateRequest/audio/input/noise_reduction`.
+                    public struct noise_reductionPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionCreateRequest/audio/input/noise_reduction/type`.
+                        public var _type: Components.Schemas.NoiseReductionType
+                        /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionCreateRequest/audio/input/noise_reduction/strength`.
+                        public var strength: Components.Schemas.RealtimeNoiseReductionStrength?
+                        /// Creates a new `noise_reductionPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _type:
+                        ///   - strength:
+                        public init(
+                            _type: Components.Schemas.NoiseReductionType,
+                            strength: Components.Schemas.RealtimeNoiseReductionStrength? = nil
+                        ) {
+                            self._type = _type
+                            self.strength = strength
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case _type = "type"
+                            case strength
+                        }
+                    }
+                    /// Optional input noise reduction. Set to `null` to disable it.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionCreateRequest/audio/input/noise_reduction`.
+                    public var noise_reduction: Components.Schemas.RealtimeTranslationSessionCreateRequest.audioPayload.inputPayload.noise_reductionPayload?
                     /// Creates a new `inputPayload`.
-                    public init() {}
+                    ///
+                    /// - Parameters:
+                    ///   - transcription: Optional source-language transcription. When configured, the server emits
+                    ///   - noise_reduction: Optional input noise reduction. Set to `null` to disable it.
+                    public init(
+                        transcription: Components.Schemas.RealtimeTranslationSessionCreateRequest.audioPayload.inputPayload.transcriptionPayload? = nil,
+                        noise_reduction: Components.Schemas.RealtimeTranslationSessionCreateRequest.audioPayload.inputPayload.noise_reductionPayload? = nil
+                    ) {
+                        self.transcription = transcription
+                        self.noise_reduction = noise_reduction
+                    }
+                    public enum CodingKeys: String, CodingKey {
+                        case transcription
+                        case noise_reduction
+                    }
                 }
                 /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionCreateRequest/audio/input`.
                 public var input: Components.Schemas.RealtimeTranslationSessionCreateRequest.audioPayload.inputPayload?
@@ -11722,8 +12467,82 @@ extension Components {
             public struct audioPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionUpdateRequest/audio/input`.
                 public struct inputPayload: Codable, Hashable, Sendable {
+                    /// Optional source-language transcription. When configured, the server emits
+                    /// `session.input_transcript.delta` events. Translation itself still runs from
+                    /// the input audio stream.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionUpdateRequest/audio/input/transcription`.
+                    public struct transcriptionPayload: Codable, Hashable, Sendable {
+                        /// The transcription model to use for source transcript deltas.
+                        ///
+                        /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionUpdateRequest/audio/input/transcription/model`.
+                        public var model: Swift.String
+                        /// Creates a new `transcriptionPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - model: The transcription model to use for source transcript deltas.
+                        public init(model: Swift.String) {
+                            self.model = model
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case model
+                        }
+                    }
+                    /// Optional source-language transcription. When configured, the server emits
+                    /// `session.input_transcript.delta` events. Translation itself still runs from
+                    /// the input audio stream.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionUpdateRequest/audio/input/transcription`.
+                    public var transcription: RealtimeNullable<Components.Schemas.RealtimeTranslationSessionUpdateRequest.audioPayload.inputPayload.transcriptionPayload>?
+                    /// Optional input noise reduction. Set to `null` to disable it.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionUpdateRequest/audio/input/noise_reduction`.
+                    public struct noise_reductionPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionUpdateRequest/audio/input/noise_reduction/type`.
+                        public var _type: Components.Schemas.NoiseReductionType
+                        /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionUpdateRequest/audio/input/noise_reduction/strength`.
+                        public var strength: Components.Schemas.RealtimeNoiseReductionStrength?
+                        /// Creates a new `noise_reductionPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _type:
+                        ///   - strength:
+                        public init(
+                            _type: Components.Schemas.NoiseReductionType,
+                            strength: Components.Schemas.RealtimeNoiseReductionStrength? = nil
+                        ) {
+                            self._type = _type
+                            self.strength = strength
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case _type = "type"
+                            case strength
+                        }
+                    }
+                    /// Optional input noise reduction. Set to `null` to disable it.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionUpdateRequest/audio/input/noise_reduction`.
+                    public var noise_reduction: RealtimeNullable<Components.Schemas.RealtimeTranslationSessionUpdateRequest.audioPayload.inputPayload.noise_reductionPayload>?
                     /// Creates a new `inputPayload`.
-                    public init() {}
+                    ///
+                    /// - Parameters:
+                    ///   - transcription: Optional source-language transcription. When configured, the server emits
+                    ///   - noise_reduction: Optional input noise reduction. Set to `null` to disable it.
+                    public init(
+                        transcription: RealtimeNullable<Components.Schemas.RealtimeTranslationSessionUpdateRequest.audioPayload.inputPayload.transcriptionPayload>? = nil,
+                        noise_reduction: RealtimeNullable<Components.Schemas.RealtimeTranslationSessionUpdateRequest.audioPayload.inputPayload.noise_reductionPayload>? = nil
+                    ) {
+                        self.transcription = transcription
+                        self.noise_reduction = noise_reduction
+                    }
+                    public enum CodingKeys: String, CodingKey {
+                        case transcription
+                        case noise_reduction
+                    }
                 }
                 /// - Remark: Generated from `#/components/schemas/RealtimeTranslationSessionUpdateRequest/audio/input`.
                 public var input: Components.Schemas.RealtimeTranslationSessionUpdateRequest.audioPayload.inputPayload?

@@ -24,60 +24,40 @@ Use a standard OpenAI API key in a trusted process to mint a short-lived client 
 
 ```swift
 import Foundation
-import HTTPTypes
-import OpenAPIRuntime
-import OpenAPIURLSession
 import RealtimeAPIKit
-
-struct BearerAuthentication: ClientMiddleware {
-    let token: String
-
-    func intercept(
-        _ request: HTTPRequest,
-        body: HTTPBody?,
-        baseURL: URL,
-        operationID: String,
-        next: (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
-    ) async throws -> (HTTPResponse, HTTPBody?) {
-        var authenticatedRequest = request
-        authenticatedRequest.headerFields[.authorization] = "Bearer \(token)"
-        return try await next(authenticatedRequest, body, baseURL)
-    }
-}
 
 func createClientSecret(
     apiKey: String,
     session: Components.Schemas.RealtimeSessionCreateRequestGA
 ) async throws -> Components.Schemas.RealtimeCreateClientSecretResponse {
-    let client = Client(
-        serverURL: try Servers.Server1.url(),
-        transport: URLSessionTransport(),
-        middlewares: [BearerAuthentication(token: apiKey)]
-    )
-    let output = try await client.create_hyphen_realtime_hyphen_client_hyphen_secret(
-        body: .json(.init(session: .RealtimeSessionCreateRequestGA(session)))
-    )
-    return try output.ok.body.json
+    let client = try Client(bearerToken: apiKey)
+    return try await client.createClientSecret(for: session)
 }
 ```
 
 ## Decode an event
 
-Use the event's `type` field to select a model. For example, decode a `response.output_audio.delta` payload received on a connection:
+Decode a WebSocket packet as `RealtimeServerEvent` and switch on the result.
 
 ```swift
 import Foundation
 import RealtimeAPIKit
 
-func decodeAudioDelta(
-    _ payload: Data
-) throws -> Components.Schemas.RealtimeServerEventResponseAudioDelta {
-    try JSONDecoder().decode(
-        Components.Schemas.RealtimeServerEventResponseAudioDelta.self,
-        from: payload
-    )
+func handleEvent(_ payload: Data) throws {
+    switch try JSONDecoder().decode(RealtimeServerEvent.self, from: payload) {
+    case .audioDelta(let event):
+        print(event.delta)
+    case .unknown(let type, let packet):
+        print("Unknown event \(type) with \(packet.value.count) fields")
+    default:
+        break
+    }
 }
 ```
+
+Use `RealtimeClientEvent` for outgoing Realtime events. Translation connections use `RealtimeTranslationClientEvent` and `RealtimeTranslationServerEvent`. Decoding throws when a known event has a malformed payload.
+
+For noise reduction in a session update, use `nil` to keep the current setting, `.null` to clear it, or `.value(settings)` to set it. Translation transcription settings use the same form.
 
 ## Regenerate the client
 

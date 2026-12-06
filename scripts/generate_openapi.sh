@@ -92,6 +92,11 @@ if [[ ! -f "$GENERATED_OUTPUT/Client.swift" || ! -f "$GENERATED_OUTPUT/Types.swi
   exit 1
 fi
 strip_trailing_whitespace "$GENERATED_OUTPUT"/*.swift
+SCHEMAS="$GENERATED_OUTPUT/Types+Components+Schemas.swift"
+perl "$SCRIPT_DIR/preserve_session_update_nulls.pl" "$SCHEMAS" > "$STAGING_DIR/schemas.swift"
+mv "$STAGING_DIR/schemas.swift" "$SCHEMAS"
+python3 "$SCRIPT_DIR/generate_realtime_events.py" \
+  "$FIXED_SPEC_PATH" "$SCHEMAS" "$GENERATED_OUTPUT/RealtimeEvents.swift"
 
 if [[ "$CHECK" == true ]]; then
   diff -q "$SOURCE_DIR/openapi.yaml" "$FIXED_SPEC_PATH"
