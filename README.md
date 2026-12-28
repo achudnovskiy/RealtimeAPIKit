@@ -1,26 +1,38 @@
 # RealtimeAPIKit
 
-RealtimeAPIKit provides a generated Swift HTTP client and Codable models for the OpenAI Realtime API. It includes client-secret and call operations, session models, and client and server event payloads. Use the event models with a WebSocket or WebRTC data channel supplied by your app.
+[![Swift 6.4 or later](https://img.shields.io/badge/Swift-6.4%2B-blue?logo=swift&logoColor=white)](Package.swift)
+[![Platforms: iOS, macOS, watchOS, and visionOS](https://img.shields.io/badge/Platforms-iOS%20%7C%20macOS%20%7C%20watchOS%20%7C%20visionOS-blue?logo=swift&logoColor=white)](Package.swift)
+[![Package CI on main](https://github.com/achudnovskiy/RealtimeAPIKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/achudnovskiy/RealtimeAPIKit/actions/workflows/ci.yml?query=branch%3Amain)
+
+RealtimeAPIKit provides a Swift HTTP client and `Codable` models for the OpenAI Realtime API. Use it to create client secrets, make call requests, and encode or decode Realtime and translation events. Your app supplies the WebSocket or WebRTC connection.
+
+## Requirements
 
 Requires Swift 6.4, Xcode 27.2 or later, and iOS, macOS, watchOS, or visionOS 27 or later.
 
-## Install
+## Installation
 
-Add `https://github.com/achudnovskiy/RealtimeAPIKit.git` in Xcode and select the `RealtimeAPIKit` product. In a Swift package, add the dependency and product:
+In Xcode, choose **File → Add Package Dependencies**, enter `https://github.com/achudnovskiy/RealtimeAPIKit.git`, and select the `RealtimeAPIKit` product. Choose **Up to Next Minor Version** from `0.2.0`.
+
+In `Package.swift`, add the package dependency.
 
 ```swift
-.package(url: "https://github.com/achudnovskiy/RealtimeAPIKit.git", from: "0.1.0")
+.package(url: "https://github.com/achudnovskiy/RealtimeAPIKit.git", .upToNextMinor(from: "0.2.0"))
 ```
+
+Add its product to your target’s dependencies.
 
 ```swift
 .product(name: "RealtimeAPIKit", package: "RealtimeAPIKit")
 ```
 
-The package builds from committed Swift sources.
+This version range accepts `0.2.x` fixes. Review the release notes before moving to a new minor version in the `0.x` series.
 
-## Make a typed request
+## Quick start
 
-Use a standard OpenAI API key in a trusted process to mint a short-lived client secret. Give the client app the short-lived secret. See OpenAI's [WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?voice-api=realtime) for the credential flow.
+### Create a client secret
+
+Use a standard OpenAI API key in a trusted process to create a short-lived client secret for your app. See the credential flow in the [OpenAI WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc?voice-api=realtime).
 
 ```swift
 import Foundation
@@ -35,7 +47,7 @@ func createClientSecret(
 }
 ```
 
-## Decode an event
+### Decode an event
 
 Decode a WebSocket packet as `RealtimeServerEvent` and switch on the result.
 
@@ -59,13 +71,17 @@ Use `RealtimeClientEvent` for outgoing Realtime events. Translation connections 
 
 For noise reduction in a session update, use `nil` to keep the current setting, `.null` to clear it, or `.value(settings)` to set it. Translation transcription settings use the same form.
 
-## Regenerate the client
+## Releases
 
-Run `scripts/generate_openapi.sh` from a checkout. The script applies [the spec fixes](OpenAPI/README.md) to the checked-in OpenAI snapshot and uses the locked Apple Swift OpenAPI Generator. To check reproducibility, run `scripts/generate_openapi.sh --check`. To review an upstream update, run `scripts/generate_openapi.sh --upstream-revision <40-character-commit>` and review the spec and generated diff before releasing it.
+See [GitHub Releases](https://github.com/achudnovskiy/RealtimeAPIKit/releases) for changes and upgrade instructions. Use the README at the release tag for examples that match that version.
 
-Generated names and model shapes can change when the upstream spec changes. The release notes call out source changes in the 0.x series.
+## Development
 
-Run `swift test --only-use-versions-from-resolved-file` to test with synthetic fixtures and an in-memory HTTP transport.
+Run `swift test --only-use-versions-from-resolved-file` to test with synthetic fixtures and an in-memory HTTP transport. Run `scripts/check_consumer.sh` to build the examples in a separate Swift package.
+
+This project uses Codex for development assistance. See the [contribution guide](CONTRIBUTING.md) for AI disclosure and review.
+
+The repository scripts generate the Swift API from the checked-in OpenAI spec. They apply the spec fixes and use the pinned Apple Swift OpenAPI Generator and the repository’s event generator. Run `scripts/generate_openapi.sh` to regenerate the sources or add `--check` to verify them. See the [spec fixes](OpenAPI/README.md) and [release checklist](RELEASING.md).
 
 ## License
 
