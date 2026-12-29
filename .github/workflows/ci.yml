@@ -12,12 +12,22 @@ jobs:
   verify:
     runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v6
+      - name: Record the toolchain
+        run: |
+          xcodebuild -version
+          swift --version
       - name: Test the package
         run: swift test --only-use-versions-from-resolved-file
       - name: Build a package consumer
         run: scripts/check_consumer.sh
       - name: Verify generated sources and event coverage
         run: scripts/generate_openapi.sh --check
+      - name: Build the package for Apple devices
+        run: |
+          for platform in iOS watchOS visionOS; do
+            xcodebuild build -scheme RealtimeAPIKit -destination "generic/platform=$platform" \
+              -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO
+          done
